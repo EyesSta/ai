@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-SaaS Агентство — Автоматизация, чат-боты и AI-агенты</title>
+  <meta name="description" content="AI-SaaS агентство: внедряем AI-агентов, чат-ботов, автоматизацию поддержки и продаж. Интеграции с CRM, мессенджерами, базами знаний. Тарифы, кейсы, контакты." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+      --bg:#070709;
+      --bg2:#0b0b10;
+      --fg:#f7f7fb;
+      --muted:rgba(247,247,251,.72);
+      --muted2:rgba(247,247,251,.55);
+      --card:rgba(255,255,255,.04);
+      --card2:rgba(255,255,255,.06);
+      --stroke:rgba(255,255,255,.10);
+      --stroke2:rgba(255,255,255,.16);
+      --neon:rgba(255,255,255,.9);
+      --neonSoft:rgba(255,255,255,.22);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --shadow2: 0 10px 40px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--fg); }
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      overflow-x:hidden;
+      text-rendering: geometricPrecision;
+    }
+
+    /* Subtle grid + gradient */
+    .bg-wrap{
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(1100px 600px at 18% 12%, rgba(255,255,255,.08), transparent 60%),
+        radial-gradient(900px 520px at 82% 28%, rgba(255,255,255,.06), transparent 60%),
+        radial-gradient(900px 680px at 55% 86%, rgba(255,255,255,.05), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent 30%, rgba(255,255,255,.02));
+    }
+    .grid-overlay{
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: .10;
+      mask-image: radial-gradient(closest-side at 50% 30%, black 35%, transparent 85%);
+      pointer-events:none;
+    }
+
+    /* Shards canvas */
+    #shards{
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .85;
+      filter: drop-shadow(0 0 18px rgba(255,255,255,.12));
+    }
+
+    /* Header */
+    .header{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7,7,9,.56);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .navlink{
+      position: relative;
+      color: rgba(247,247,251,.78);
+      transition: color .18s ease;
+      padding: 10px 10px;
+      border-radius: 12px;
+    }
+    .navlink:hover{ color: rgba(247,247,251,1); background: rgba(255,255,255,.06); }
+    .navlink.active{ color: rgba(247,247,251,1); background: rgba(255,255,255,.08); }
+    .pill{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    /* Inputs */
+    .input{
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(247,247,251,.92);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .input:focus{
+      border-color: rgba(255,255,255,.28);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.08);
+      background: rgba(255,255,255,.06);
+    }
+    .btn{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(247,247,251,.94);
+      transition: transform .14s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.09);
+      border-color: rgba(255,255,255,.22);
+      box-shadow: 0 18px 56px rgba(0,0,0,.44);
+    }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn-primary{
+      background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+      border-color: rgba(255,255,255,.24);
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.50),
+        0 0 0 1px rgba(255,255,255,.05) inset;
+    }
+
+    /* Cards */
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      box-shadow: var(--shadow2);
+    }
+    .card:hover{
+      border-color: rgba(255,255,255,.16);
+    }
+    .glow{
+      position: relative;
+      overflow: hidden;
+    }
+    .glow:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(400px 160px at var(--mx,40%) var(--my,15%), rgba(255,255,255,.18), transparent 60%);
+      opacity: 0;
+      transition: opacity .18s ease;
+      pointer-events:none;
+    }
+    .glow:hover:before{ opacity: 1; }
+
+    /* Section headings */
+    .kicker{
+      letter-spacing:.18em;
+      text-transform: uppercase;
+      color: rgba(247,247,251,.65);
+      font-size: .75rem;
+    }
+    .h1{
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .lead{
+      color: rgba(247,247,251,.72);
+      line-height: 1.55;
+    }
+
+    /* Badges */
+    .badge{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: rgba(247,247,251,.78);
+    }
+
+    /* Chat */
+    .chat{
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .chat-top{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    .bubble{
+      max-width: 92%;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: rgba(247,247,251,.88);
+      box-shadow: 0 10px 30px rgba(0,0,0,.24);
+      white-space: pre-wrap;
+    }
+    .bubble.user{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.14);
+    }
+    .bubble.ai{
+      background: rgba(255,255,255,.03);
+    }
+    .meta{
+      font-size: 12px;
+      color: rgba(247,247,251,.52);
+    }
+
+    /* Pricing toggle */
+    .toggle{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      padding: 4px;
+      display: inline-flex;
+      gap: 4px;
+    }
+    .toggle button{
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: rgba(247,247,251,.74);
+      transition: background .18s ease, color .18s ease;
+    }
+    .toggle button.active{
+      background: rgba(255,255,255,.10);
+      color: rgba(247,247,251,.95);
+      box-shadow: 0 10px 28px rgba(0,0,0,.26);
+    }
+
+    /* Reveal animations */
+    .reveal{
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.in{
+      opacity: 1;
+      transform: translateY(0px);
+    }
+
+    /* Search dropdown */
+    .dropdown{
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,10,14,.92);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .dropdown .item{
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border-top: 1px solid rgba(255,255,255,.06);
+      color: rgba(247,247,251,.86);
+    }
+    .dropdown .item:first-child{ border-top: none; }
+    .dropdown .item:hover{ background: rgba(255,255,255,.06); }
+
+    /* Mobile menu */
+    .drawer{
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+    }
+    .drawer.open{ display: block; }
+    .drawer .overlay{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(8px);
+    }
+    .drawer .panel{
+      position:absolute; right:0; top:0; bottom:0;
+      width: min(92vw, 380px);
+      background: rgba(10,10,14,.92);
+      border-left: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow:auto;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      min-width: 260px;
+      max-width: min(520px, calc(100vw - 32px));
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,10,14,.92);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      padding: 12px 12px;
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events:auto;
+    }
+
+    /* Footer */
+    .fine{
+      color: rgba(247,247,251,.55);
+      font-size: 13px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .reveal{ transition: none; }
+      #shards{ display:none; }
+      *{ scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-wrap" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="shards" aria-hidden="true"></canvas>
+
+  <!-- Mobile drawer -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="overlay" data-close></div>
+    <div class="panel">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl pill flex items-center justify-center">
+            <span class="text-sm tracking-tight">AI</span>
+          </div>
+          <div>
+            <div class="text-sm font-semibold leading-tight">Ваше AI‑SaaS</div>
+            <div class="text-xs text-white/60">агенты • боты • автоматизация</div>
+          </div>
+        </div>
+        <button class="btn px-3 py-2" data-close aria-label="Закрыть меню">✕</button>
+      </div>
+
+      <div class="mt-5 space-y-2">
+        <a class="navlink block" href="#about" data-nav>О компании</a>
+        <a class="navlink block" href="#solutions" data-nav>Решения (примеры)</a>
+        <a class="navlink block" href="#pricing" data-nav>Тарифы</a>
+        <a class="navlink block" href="#contact" data-nav>Контакты</a>
+      </div>
+
+      <div class="mt-6 card p-4">
+        <div class="text-sm font-semibold">Связаться</div>
+        <div class="mt-2 fine">
+          <div><span class="text-white/70">Email:</span> <a class="underline decoration-white/20 hover:decoration-white/40" href="mailto:hello@your-ai-saas.com">hello@your-ai-saas.com</a></div>
+          <div class="mt-1"><span class="text-white/70">Тел:</span> <a class="underline decoration-white/20 hover:decoration-white/40" href="tel:+79990000000">+7 (999) 000‑00‑00</a></div>
+          <div class="mt-1"><span class="text-white/70">Telegram:</span> <a class="underline decoration-white/20 hover:decoration-white/40" href="#" id="tgLink2">@your_ai_saas</a></div>
+        </div>
+      </div>
+
+      <div class="mt-4 fine">
+        <div class="badge inline-flex">Работаем: Пн‑Сб • 10:00–19:00 (МСК)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a href="#top" class="flex items-center gap-3 group" aria-label="На главную">
+            <div class="w-10 h-10 rounded-2xl pill flex items-center justify-center glow" style="--mx:50%;--my:50%;">
+              <span class="text-sm tracking-tight">AI</span>
+            </div>
+            <div class="hidden sm:block">
+              <div class="text-sm font-semibold leading-tight">AI‑SaaS Агентство</div>
+              <div class="text-xs text-white/60">AI‑агенты и автоматизация под ключ</div>
+            </div>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-1 ml-2" aria-label="Навигация">
+            <a class="navlink" href="#about" data-nav>О компании</a>
+            <a class="navlink" href="#solutions" data-nav>Решения</a>
+            <a class="navlink" href="#pricing" data-nav>Тарифы</a>
+            <a class="navlink" href="#contact" data-nav>Контакты</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Search -->
+          <div class="relative hidden md:block w-[360px]">
+            <label class="sr-only" for="siteSearch">Поиск по сайту</label>
+            <input id="siteSearch" class="input w-full px-4 py-2.5 pr-10 text-sm" placeholder="Поиск: тарифы, интеграции, чат-бот..." autocomplete="off" />
+            <div class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/60">⌕</div>
+            <div id="searchDropdown" class="dropdown hidden" role="listbox" aria-label="Результаты поиска"></div>
+          </div>
+
+          <!-- Contact mini -->
+          <div class="hidden xl:flex items-center gap-2">
+            <a class="badge hover:bg-white/10 transition" href="tel:+79990000000" title="Позвонить">+7 (999) 000‑00‑00</a>
+            <a class="badge hover:bg-white/10 transition" href="mailto:hello@your-ai-saas.com" title="Написать на email">hello@your-ai-saas.com</a>
+          </div>
+
+          <a href="#contact" class="btn btn-primary px-4 py-2.5 text-sm hidden sm:inline-flex">Запросить демо</a>
+
+          <button id="menuBtn" class="btn px-3 py-2.5 lg:hidden" aria-label="Открыть меню">☰</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="top">
+    <!-- Hero -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 sm:pb-12">
+      <div class="grid lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+        <div class="lg:col-span-7 reveal">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge">AI‑агенты для поддержки и продаж</span>
+            <span class="badge">Интеграции: Telegram • WhatsApp* • CRM • Базы знаний</span>
+            <span class="badge">SLA • Аналитика • Безопасность</span>
+          </div>
+
+          <h1 class="h1 text-4xl sm:text-5xl lg:text-6xl mt-5">
+            Внедряем AI‑SaaS решения, которые
+            <span class="text-white/90">снимают нагрузку</span> и
+            <span class="text-white">увеличивают конверсию</span>.
+          </h1>
+
+          <p class="lead mt-5 text-base sm:text-lg max-w-2xl">
+            Проектируем, обучаем и запускаем AI‑агентов и чат‑ботов под ваши процессы:
+            поддержка 24/7, квалификация лидов, обработка заявок, поиск по базе знаний и интеграции с CRM.
+          </p>
+
+          <div class="mt-7 flex flex-col sm:flex-row gap-3">
+            <a href="#solutions" class="btn btn-primary px-5 py-3 text-sm sm:text-base">Посмотреть примеры переписок</a>
+            <a href="#pricing" class="btn px-5 py-3 text-sm sm:text-base">Выбрать тариф</a>
+            <button id="copyContacts" class="btn px-5 py-3 text-sm sm:text-base">Скопировать контакты</button>
+          </div>
+
+          <div class="mt-7 grid sm:grid-cols-3 gap-3 max-w-2xl">
+            <div class="card glow p-4" data-glow>
+              <div class="text-sm font-semibold">Запуск за 7–21 день</div>
+              <div class="fine mt-1">От брифинга до продакшена: сценарии, интеграции, QA.</div>
+            </div>
+            <div class="card glow p-4" data-glow>
+              <div class="text-sm font-semibold">Контроль качества</div>
+              <div class="fine mt-1">Логи, оценка ответов, A/B, улучшение промптов.</div>
+            </div>
+            <div class="card glow p-4" data-glow>
+              <div class="text-sm font-semibold">Гибкая архитектура</div>
+              <div class="fine mt-1">RAG/БЗ, функции, вебхуки, политики безопасности.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 fine">
+            *Интеграции с мессенджерами зависят от выбранного провайдера/политик платформы.
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 reveal">
+          <div class="card glow p-5 sm:p-6" data-glow style="--mx:75%;--my:20%;">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="kicker">Сценарий</div>
+                <div class="text-lg font-semibold mt-1">AI‑агент поддержки</div>
+              </div>
+              <span class="badge">Live preview</span>
+            </div>
+
+            <div class="chat mt-4">
+              <div class="chat-top">
+                <div class="flex items-center gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-white/70"></div>
+                  <div class="text-sm font-semibold">Support Agent</div>
+                  <div class="meta">• подключен к базе знаний</div>
+                </div>
+                <button class="btn px-3 py-2 text-xs" id="restartDemo">Перезапуск</button>
+              </div>
+              <div id="demoChat" class="p-4 space-y-3">
+                <!-- Filled by JS -->
+              </div>
+              <div class="p-4 pt-0">
+                <div class="flex gap-2">
+                  <input id="demoInput" class="input w-full px-4 py-2.5 text-sm" placeholder="Напишите вопрос (например: 'Как подключить CRM?')" />
+                  <button id="demoSend" class="btn btn-primary px-4 py-2.5 text-sm">Отправить</button>
+                </div>
+                <div class="mt-2 fine">Демо-ответы примерные: показываем стиль и структуру агента (уточнения, шаги, эскалация).</div>
+              </div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-3 gap-2">
+              <button class="btn px-3 py-2 text-xs" data-suggest="Как подключить CRM?">CRM</button>
+              <button class="btn px-3 py-2 text-xs" data-suggest="Сколько стоит внедрение?">Стоимость</button>
+              <button class="btn px-3 py-2 text-xs" data-suggest="Можно ли отвечать в Telegram?">Telegram</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+      <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div class="lg:col-span-5 reveal">
+          <div class="kicker">О компании</div>
+          <h2 class="text-3xl sm:text-4xl font-semibold mt-2 tracking-tight">Мы строим AI‑продукты, которые реально работают в бизнесе.</h2>
+          <p class="lead mt-4">
+            Мы — AI‑SaaS агентство полного цикла: от диагностики процессов и разработки сценариев до продакшен‑внедрения,
+            мониторинга и постоянного улучшения. Делаем так, чтобы AI не «болтал», а решал задачи: снижал cost‑to‑serve,
+            ускорял обработку обращений и повышал продажи.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="badge">RAG / База знаний</span>
+            <span class="badge">Функции и инструменты (tools)</span>
+            <span class="badge">Интеграции через API</span>
+            <span class="badge">Анти‑галлюцинации</span>
+            <span class="badge">Тональность бренда</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 reveal">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="card glow p-5" data-glow>
+              <div class="text-sm font-semibold">1) Диагностика и дизайн</div>
+              <div class="fine mt-2">Карта обращений, цели, KPI, ограничения. Сценарии: поддержка, продажи, онбординг.</div>
+              <div class="mt-3 fine">
+                <span class="text-white/70">Результат:</span> ТЗ + прототип диалогов + план интеграций.
+              </div>
+            </div>
+            <div class="card glow p-5" data-glow>
+              <div class="text-sm font-semibold">2) Внедрение и интеграции</div>
+              <div class="fine mt-2">Подключаем CRM/Helpdesk, БЗ, платежи, статусы заказов, webhooks.</div>
+              <div class="mt-3 fine">
+                <span class="text-white/70">Результат:</span> Агент в каналах (сайт/чат/мессенджеры) + логирование.
+              </div>
+            </div>
+            <div class="card glow p-5" data-glow>
+              <div class="text-sm font-semibold">3) Контроль качества</div>
+              <div class="fine mt-2">Оценка ответов, аудит диалогов, улучшение промптов, политика отказов.</div>
+              <div class="mt-3 fine">
+                <span class="text-white/70">Результат:</span> Рост точности и снижение эскалаций.
+              </div>
+            </div>
+            <div class="card glow p-5" data-glow>
+              <div class="text-sm font-semibold">4) Поддержка и развитие</div>
+              <div class="fine mt-2">SLA, обновления базы знаний, новые сценарии, расширение функций.</div>
+              <div class="mt-3 fine">
+                <span class="text-white/70">Результат:</span> Стабильная система, которая улучшается каждый месяц.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Хотите оценку проекта?</div>
+                <div class="fine mt-1">Ответим с планом работ и ориентиром по срокам/бюджету за 24 часа.</div>
+              </div>
+              <a href="#contact" class="btn btn-primary px-5 py-3 text-sm">Оставить заявку</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solutions / Examples -->
+    <section id="solutions" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+      <div class="reveal">
+        <div class="kicker">Решения</div>
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mt-2">
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Примеры переписок: как агент решает задачи клиента</h2>
+          <div class="fine max-w-xl">
+            Ниже — демонстрационные примеры. В реальных проектах добавляем контекст из вашей базы знаний, правила и интеграции
+            (статусы заказов, записи в CRM, тарифы, документы).
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid lg:grid-cols-3 gap-4">
+        <!-- Example 1 -->
+        <article class="card glow p-5 reveal" data-glow>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Поддержка 24/7 • Снижение нагрузки</div>
+              <div class="fine mt-1">Пользователь не может войти — агент диагностирует и дает шаги.</div>
+            </div>
+            <button class="btn px-3 py-2 text-xs" data-open-chat="0">Открыть</button>
+          </div>
+          <div class="mt-4 chat">
+            <div class="chat-top">
+              <div class="text-sm font-semibold">Пример #1</div>
+              <div class="meta">2 мин чтения</div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex justify-end"><div class="bubble user">Не могу зайти в аккаунт, пишет «ошибка авторизации»</div></div>
+              <div class="flex justify-start"><div class="bubble ai">Понял. Уточню 2 вещи: вы входите по email или через Google/Apple? И ошибка появляется сразу или после ввода кода/пароля?</div></div>
+              <div class="fine">…продолжение по кнопке «Открыть»</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Example 2 -->
+        <article class="card glow p-5 reveal" data-glow>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Продажи • Квалификация лидов</div>
+              <div class="fine mt-1">Агент задает правильные вопросы и собирает требования.</div>
+            </div>
+            <button class="btn px-3 py-2 text-xs" data-open-chat="1">Открыть</button>
+          </div>
+          <div class="mt-4 chat">
+            <div class="chat-top">
+              <div class="text-sm font-semibold">Пример #2</div>
+              <div class="meta">3–4 мин чтения</div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex justify-end"><div class="bubble user">Нужен бот для отдела продаж, сколько стоит?</div></div>
+              <div class="flex justify-start"><div class="bubble ai">Сориентирую по бюджету. Подскажите: где будет общаться бот (сайт/Telegram/WhatsApp), сколько менеджеров и какая CRM?</div></div>
+              <div class="fine">…продолжение по кнопке «Открыть»</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Example 3 -->
+        <article class="card glow p-5 reveal" data-glow>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Автоматизация • Интеграции</div>
+              <div class="fine mt-1">Агент проверяет статус заказа и инициирует возврат.</div>
+            </div>
+            <button class="btn px-3 py-2 text-xs" data-open-chat="2">Открыть</button>
+          </div>
+          <div class="mt-4 chat">
+            <div class="chat-top">
+              <div class="text-sm font-semibold">Пример #3</div>
+              <div class="meta">2–3 мин чтения</div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex justify-end"><div class="bubble user">Где мой заказ? №18402</div></div>
+              <div class="flex justify-start"><div class="bubble ai">Проверю. Подтвердите, пожалуйста, email/телефон для верификации, чтобы я мог показать статус и адрес доставки.</div></div>
+              <div class="fine">…продолжение по кнопке «Открыть»</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="mt-6 card p-5 reveal">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold">Какие проблемы решаем чаще всего</div>
+            <div class="fine mt-1">Выберите тип — покажем, как обычно строим решение (в 2 клика).</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn px-4 py-2 text-sm" data-problem="support">Поддержка</button>
+            <button class="btn px-4 py-2 text-sm" data-problem="sales">Продажи</button>
+            <button class="btn px-4 py-2 text-sm" data-problem="ops">Операции</button>
+            <button class="btn px-4 py-2 text-sm" data-problem="kb">База знаний</button>
+          </div>
+        </div>
+        <div id="problemPanel" class="mt-4 grid md:grid-cols-3 gap-3 hidden">
+          <!-- JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+      <div class="reveal">
+        <div class="kicker">Тарифы</div>
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mt-2">
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Понятные пакеты + кастом под ваш продукт</h2>
+          <div class="flex items-center gap-3">
+            <div class="toggle" role="tablist" aria-label="Период оплаты">
+              <button id="mBtn" class="active" data-billing="monthly" role="tab" aria-selected="true">Ежемесячно</button>
+              <button id="aBtn" data-billing="annual" role="tab" aria-selected="false">Ежегодно</button>
+            </div>
+            <span class="badge">-15% при годовой оплате</span>
+          </div>
+        </div>
+        <div class="fine mt-3">
+          Стоимость ниже — ориентир. Итог зависит от каналов, интеграций, объёма базы знаний и требований к безопасности.
+        </div>
+      </div>
+
+      <div class="mt-6 grid lg:grid-cols-3 gap-4">
+        <!-- Starter -->
+        <div class="card glow p-6 reveal" data-glow>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Starter</div>
+              <div class="fine mt-1">Для быстрых запусков и проверки гипотез.</div>
+            </div>
+            <span class="badge">7–10 дней</span>
+          </div>
+
+          <div class="mt-5">
+            <div class="text-4xl font-semibold tracking-tight">
+              <span data-price="starter">₽59 000</span>
+              <span class="text-base text-white/60 font-normal">/мес</span>
+            </div>
+            <div class="fine mt-1">+ единоразовая настройка: <span class="text-white/80">от ₽79 000</span></div>
+          </div>
+
+          <ul class="mt-5 space-y-2 fine">
+            <li>• 1 канал (сайт или Telegram)</li>
+            <li>• База знаний до 200 страниц</li>
+            <li>• 1 интеграция (например, CRM/Helpdesk)</li>
+            <li>• Логирование диалогов + базовая аналитика</li>
+            <li>• 1 итерация улучшений/мес</li>
+          </ul>
+
+          <div class="mt-6 flex gap-2">
+            <a href="#contact" class="btn btn-primary px-4 py-2.5 text-sm w-full text-center">Выбрать Starter</a>
+          </div>
+        </div>
+
+        <!-- Growth -->
+        <div class="card glow p-6 reveal" data-glow style="border-color: rgba(255,255,255,.20); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Growth</div>
+              <div class="fine mt-1">Для роста продаж и масштабирования поддержки.</div>
+            </div>
+            <span class="badge">10–21 день</span>
+          </div>
+
+          <div class="mt-5">
+            <div class="text-4xl font-semibold tracking-tight">
+              <span data-price="growth">₽129 000</span>
+              <span class="text-base text-white/60 font-normal">/мес</span>
+            </div>
+            <div class="fine mt-1">+ единоразовая настройка: <span class="text-white/80">от ₽189 000</span></div>
+          </div>
+
+          <ul class="mt-5 space-y-2 fine">
+            <li>• 2–3 канала (сайт + мессенджер(ы))</li>
+            <li>• База знаний до 1 000 страниц + RAG</li>
+            <li>• До 3 интеграций (CRM/Helpdesk/платежи/заказы)</li>
+            <li>• Роли, эскалация на оператора, SLA</li>
+            <li>• 2–4 итерации улучшений/мес</li>
+          </ul>
+
+          <div class="mt-6 flex gap-2">
+            <a href="#contact" class="btn btn-primary px-4 py-2.5 text-sm w-full text-center">Выбрать Growth</a>
+          </div>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="card glow p-6 reveal" data-glow>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">Enterprise</div>
+              <div class="fine mt-1">Сложные процессы, безопасность, несколько команд.</div>
+            </div>
+            <span class="badge">по плану</span>
+          </div>
+
+          <div class="mt-5">
+            <div class="text-4xl font-semibold tracking-tight">
+              <span data-price="enterprise">от ₽249 000</span>
+              <span class="text-base text-white/60 font-normal">/мес</span>
+            </div>
+            <div class="fine mt-1">+ внедрение: <span class="text-white/80">по оценке</span></div>
+          </div>
+
+          <ul class="mt-5 space-y-2 fine">
+            <li>• Мультиканальность + единый контекст</li>
+            <li>• Продвинутая аналитика и качество (QA)</li>
+            <li>• SSO/ролевая модель/аудит</li>
+            <li>• Песочница/стенды, регресс‑тесты</li>
+            <li>• Приоритетная поддержка + SLA</li>
+          </ul>
+
+          <div class="mt-6 flex gap-2">
+            <a href="#contact" class="btn btn-primary px-4 py-2.5 text-sm w-full text-center">Запросить КП</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 card p-5 reveal">
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <div class="text-sm font-semibold">Что включено всегда</div>
+            <div class="fine mt-2">Промпт‑система, политика ответов, отсечение «галлюцинаций», логирование, минимальная аналитика.</div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold">Прозрачные метрики</div>
+            <div class="fine mt-2">FRT/ART, % саморазрешения, причины эскалаций, качество базы знаний, топ‑темы.</div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold">Безопасность</div>
+            <div class="fine mt-2">Секреты в vault‑подходе, ограничения доступа, маскирование данных, правила хранения.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+      <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div class="lg:col-span-5 reveal">
+          <div class="kicker">Контакты</div>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">Давайте обсудим ваш кейс</h2>
+          <p class="lead mt-4">
+            Напишите нам — мы уточним вводные, предложим архитектуру и оценим сроки/бюджет.
+            Можно начать с одного канала и одного сценария, а дальше масштабироваться.
+          </p>
+
+          <div class="mt-6 space-y-3">
+            <div class="card p-4">
+              <div class="text-sm font-semibold">Email</div>
+              <div class="fine mt-1"><a class="underline decoration-white/20 hover:decoration-white/40" href="mailto:hello@your-ai-saas.com">hello@your-ai-saas.com</a></div>
+            </div>
+            <div class="card p-4">
+              <div class="text-sm font-semibold">Телефон</div>
+              <div class="fine mt-1"><a class="underline decoration-white/20 hover:decoration-white/40" href="tel:+79990000000">+7 (999) 000‑00‑00</a></div>
+            </div>
+            <div class="card p-4">
+              <div class="text-sm font-semibold">Telegram</div>
+              <div class="fine mt-1"><a class="underline decoration-white/20 hover:decoration-white/40" href="#" id="tgLink">@your_ai_saas</a></div>
+            </div>
+          </div>
+
+          <div class="mt-5 fine">
+            Время ответа: обычно <span class="text-white/75">в течение 1–2 часов</span> в рабочее время.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 reveal">
+          <div class="card glow p-6" data-glow>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold">Заявка на демо / оценку</div>
+                <div class="fine mt-1">Опишите задачу — мы предложим решение и следующий шаг.</div>
+              </div>
+              <span class="badge">Без спама</span>
+            </div>
+
+            <form id="contactForm" class="mt-5 grid sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-1">
+                <label class="text-xs text-white/70" for="name">Имя</label>
+                <input id="name" class="input w-full px-4 py-2.5 mt-1 text-sm" placeholder="Иван" required />
+              </div>
+              <div class="sm:col-span-1">
+                <label class="text-xs text-white/70" for="company">Компания</label>
+                <input id="company" class="input w-full px-4 py-2.5 mt-1 text-sm" placeholder="ООО Пример" />
+              </div>
+              <div class="sm:col-span-1">
+                <label class="text-xs text-white/70" for="email">Email</label>
+                <input id="email" type="email" class="input w-full px-4 py-2.5 mt-1 text-sm" placeholder="name@company.com" required />
+              </div>
+              <div class="sm:col-span-1">
+                <label class="text-xs text-white/70" for="messenger">Мессенджер/телефон</label>
+                <input id="messenger" class="input w-full px-4 py-2.5 mt-1 text-sm" placeholder="@telegram или +7..." />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="text-xs text-white/70" for="topic">Что нужно автоматизировать?</label>
+                <textarea id="topic" class="input w-full px-4 py-3 mt-1 text-sm min-h-[120px]" placeholder="Например: поддержка 24/7 в Telegram + интеграция с amoCRM; база знаний в Notion; квалификация лидов и запись на созвон." required></textarea>
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="btn px-4 py-2.5 text-sm" data-fill="support">Поддержка</button>
+                  <button type="button" class="btn px-4 py-2.5 text-sm" data-fill="sales">Продажи</button>
+                  <button type="button" class="btn px-4 py-2.5 text-sm" data-fill="integrations">Интеграции</button>
+                  <button type="button" class="btn px-4 py-2.5 text-sm" data-fill="kb">База знаний</button>
+                </div>
+                <button type="submit" class="btn btn-primary px-5 py-3 text-sm">Отправить</button>
+              </div>
+
+              <div class="sm:col-span-2 fine">
+                Нажимая «Отправить», вы соглашаетесь на обработку данных для связи по вашей заявке.
+              </div>
+            </form>
+          </div>
+
+          <div class="mt-4 card p-5">
+            <div class="text-sm font-semibold">Быстрые ссылки</div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a class="btn px-4 py-2.5 text-sm" href="#pricing">Тарифы</a>
+              <a class="btn px-4 py-2.5 text-sm" href="#solutions">Примеры решений</a>
+              <button class="btn px-4 py-2.5 text-sm" id="copyEmail">Скопировать email</button>
+              <button class="btn px-4 py-2.5 text-sm" id="copyPhone">Скопировать телефон</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+      <div class="card p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold">AI‑SaaS Агентство</div>
+            <div class="fine mt-1">Современные AI‑агенты, чат‑боты и автоматизация бизнес‑процессов.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a class="badge hover:bg-white/10 transition" href="#about">О компании</a>
+            <a class="badge hover:bg-white/10 transition" href="#solutions">Решения</a>
+            <a class="badge hover:bg-white/10 transition" href="#pricing">Тарифы</a>
+            <a class="badge hover:bg-white/10 transition" href="#contact">Контакты</a>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 fine">
+          <div>© <span id="year"></span> Ваше AI‑SaaS. Все права защищены.</div>
+          <div class="text-white/50">Сайт-демо. Замените контакты/название/политику под ваш бренд.</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Chat modal -->
+  <div id="chatModal" class="drawer" aria-hidden="true">
+    <div class="overlay" data-close></div>
+    <div class="panel" style="width:min(96vw, 760px);">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-semibold" id="modalTitle">Пример переписки</div>
+          <div class="fine mt-1" id="modalSubtitle">Демонстрация сценария</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="btn px-3 py-2 text-sm" id="copyChat">Скопировать</button>
+          <button class="btn px-3 py-2 text-sm" data-close>✕</button>
+        </div>
+      </div>
+
+      <div class="mt-4 chat">
+        <div class="chat-top">
+          <div class="text-sm font-semibold">Диалог</div>
+          <div class="meta" id="modalMeta">—</div>
+        </div>
+        <div id="modalChatBody" class="p-4 space-y-3" style="max-height: 68vh; overflow:auto;"></div>
+      </div>
+
+      <div class="mt-4 fine">
+        В реальном проекте агент подключается к вашим источникам (FAQ/Notion/Confluence/Docs) и умеет выполнять действия через интеграции.
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="text-sm font-semibold" id="toastTitle">Готово</div>
+        <div class="fine mt-1" id="toastMsg">Данные скопированы.</div>
+      </div>
+      <button class="btn px-3 py-2 text-xs" id="toastClose">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Utilities ----------
+    const $ = (s, el=document) => el.querySelector(s);
+    const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+
+    const toast = {
+      el: null, t: null,
+      show(title, msg){
+        if(!this.el) this.el = $("#toast");
+        $("#toastTitle").textContent = title || "Готово";
+        $("#toastMsg").textContent = msg || "";
+        this.el.classList.add("show");
+        clearTimeout(this.t);
+        this.t = setTimeout(()=> this.hide(), 3600);
+      },
+      hide(){ if(this.el) this.el.classList.remove("show"); }
+    };
+
+    $("#toastClose").addEventListener("click", () => toast.hide());
+
+    async function copyToClipboard(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        toast.show("Скопировано", text);
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position="fixed"; ta.style.left="-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast.show("Скопировано", text);
+      }
+    }
+
+    // ---------- Year ----------
+    $("#year").textContent = new Date().getFullYear();
+
+    // ---------- Smooth scroll + active nav ----------
+    document.documentElement.style.scrollBehavior = "smooth";
+
+    function closeAllDrawers(){
+      $("#drawer").classList.remove("open");
+      $("#drawer").setAttribute("aria-hidden","true");
+      $("#chatModal").classList.remove("open");
+      $("#chatModal").setAttribute("aria-hidden","true");
+    }
+
+    $$("#drawer [data-close], #chatModal [data-close]").forEach(btn=>{
+      btn.addEventListener("click", closeAllDrawers);
+    });
+
+    // mobile nav close on click
+    $$("#drawer a[data-nav]").forEach(a=>{
+      a.addEventListener("click", () => {
+        closeAllDrawers();
+      });
+    });
+
+    // Active nav highlight by intersection
+    const sections = ["about","solutions","pricing","contact"].map(id => document.getElementById(id));
+    const navLinks = $$("[data-nav]");
+    const obs = new IntersectionObserver((entries)=>{
+      const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(!visible) return;
+      const id = visible.target.id;
+      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#"+id));
+    }, { root: null, threshold: [0.2, 0.35, 0.5] });
+
+    sections.forEach(s => s && obs.observe(s));
+
+    // ---------- Reveal on scroll ----------
+    const revealObs = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add("in");
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    $$(".reveal").forEach(el => revealObs.observe(el));
+
+    // ---------- Glow pointer tracking ----------
+    function attachGlow(el){
+      el.addEventListener("pointermove",(ev)=>{
+        const r = el.getBoundingClientRect();
+        const mx = ((ev.clientX - r.left)/r.width)*100;
+        const my = ((ev.clientY - r.top)/r.height)*100;
+        el.style.setProperty("--mx", mx.toFixed(2)+"%");
+        el.style.setProperty("--my", my.toFixed(2)+"%");
+      });
+    }
+    $$("[data-glow]").forEach(attachGlow);
+
+    // ---------- Drawer menu ----------
+    $("#menuBtn").addEventListener("click", ()=>{
+      $("#drawer").classList.add("open");
+      $("#drawer").setAttribute("aria-hidden","false");
+    });
+
+    // ---------- Contacts copy ----------
+    $("#copyEmail").addEventListener("click", ()=> copyToClipboard("hello@your-ai-saas.com"));
+    $("#copyPhone").addEventListener("click", ()=> copyToClipboard("+7 (999) 000-00-00"));
+    $("#copyContacts").addEventListener("click", ()=> copyToClipboard("AI‑SaaS Агентство\nEmail: hello@your-ai-saas.com\nТел: +7 (999) 000-00-00\nTelegram: @your_ai_saas"));
+
+    // ---------- Telegram link placeholder ----------
+    const tgUsername = "your_ai_saas";
+    const tgUrl = "https://t.me/" + tgUsername;
+    $("#tgLink").setAttribute("href", tgUrl);
+    $("#tgLink2").setAttribute("href", tgUrl);
+
+    // ---------- Search ----------
+    const searchIndex = [
+      { title: "О компании", desc: "Процессы, подход, безопасность", id: "about", tags: ["о компании","компания","подход","безопасность","kpi","rags","rag","база знаний"] },
+      { title: "Решения (примеры переписок)", desc: "Поддержка, продажи, интеграции", id: "solutions", tags: ["решения","кейсы","примеры","переписки","чат","бот","агент","support","sales","интеграции","crm"] },
+      { title: "Тарифы", desc: "Starter / Growth / Enterprise", id: "pricing", tags: ["тарифы","цены","стоимость","пакеты","starter","growth","enterprise","sla"] },
+      { title: "Контакты", desc: "Email, телефон, Telegram, форма заявки", id: "contact", tags: ["контакты","связаться","демо","заявка","email","телефон","telegram"] }
+    ];
+
+    const searchInput = $("#siteSearch");
+    const dropdown = $("#searchDropdown");
+
+    function renderDropdown(items){
+      if(!items.length){
+        dropdown.classList.add("hidden");
+        dropdown.innerHTML = "";
+        return;
+      }
+      dropdown.innerHTML = items.slice(0,6).map((it, idx)=>`
+        <div class="item" role="option" data-target="${it.id}" data-idx="${idx}">
+          <div class="w-8 h-8 rounded-xl pill flex items-center justify-center text-white/80">↳</div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${it.title}</div>
+            <div class="text-xs text-white/60 truncate">${it.desc}</div>
+          </div>
+        </div>
+      `).join("");
+      dropdown.classList.remove("hidden");
+      $$(".item", dropdown).forEach(el=>{
+        el.addEventListener("click", ()=>{
+          const id = el.getAttribute("data-target");
+          dropdown.classList.add("hidden");
+          dropdown.innerHTML = "";
+          searchInput.value = "";
+          document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
+        });
+      });
+    }
+
+    function search(q){
+      q = (q||"").trim().toLowerCase();
+      if(!q) return [];
+      const tokens = q.split(/\s+/).filter(Boolean);
+      return searchIndex
+        .map(it=>{
+          const hay = [it.title, it.desc, ...(it.tags||[])].join(" ").toLowerCase();
+          let score = 0;
+          for(const t of tokens){
+            if(hay.includes(t)) score += (t.length >= 5 ? 2 : 1);
+          }
+          if(hay.includes(q)) score += 3;
+          return { ...it, score };
+        })
+        .filter(it=>it.score>0)
+        .sort((a,b)=>b.score-a.score);
+    }
+
+    if(searchInput){
+      searchInput.addEventListener("input", (e)=>{
+        renderDropdown(search(e.target.value));
+      });
+      searchInput.addEventListener("focus", (e)=>{
+        renderDropdown(search(e.target.value));
+      });
+      document.addEventListener("click", (e)=>{
+        if(!dropdown.contains(e.target) && e.target !== searchInput){
+          dropdown.classList.add("hidden");
+        }
+      });
+      searchInput.addEventListener("keydown", (e)=>{
+        if(e.key === "Escape"){
+          dropdown.classList.add("hidden");
+          searchInput.blur();
+        }
+      });
+    }
+
+    // ---------- Pricing toggle ----------
+    const prices = {
+      monthly: { starter: "₽59 000", growth: "₽129 000", enterprise: "от ₽249 000" },
+      annual:  { starter: "₽50 000", growth: "₽110 000", enterprise: "от ₽212 000" }
+    };
+
+    function setBilling(mode){
+      $$("#pricing [data-price]").forEach(el=>{
+        const key = el.getAttribute("data-price");
+        el.textContent = (prices[mode] && prices[mode][key]) ? prices[mode][key] : el.textContent;
+      });
+      $("#mBtn").classList.toggle("active", mode==="monthly");
+      $("#aBtn").classList.toggle("active", mode==="annual");
+      $("#mBtn").setAttribute("aria-selected", mode==="monthly");
+      $("#aBtn").setAttribute("aria-selected", mode==="annual");
+    }
+    $("#mBtn").addEventListener("click", ()=> setBilling("monthly"));
+    $("#aBtn").addEventListener("click", ()=> setBilling("annual"));
+
+    // ---------- Contact form ----------
+    const form = $("#contactForm");
+    form.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const name = $("#name").value.trim();
+      const email = $("#email").value.trim();
+      const topic = $("#topic").value.trim();
+      if(!name || !email || !topic){
+        toast.show("Проверьте форму", "Заполните имя, email и описание задачи.");
+        return;
+      }
+      // Demo submit behavior (production: POST to your endpoint)
+      const payload = {
+        name,
+        company: $("#company").value.trim(),
+        email,
+        messenger: $("#messenger").value.trim(),
+        topic
+      };
+      console.log("Lead payload:", payload);
+      toast.show("Заявка отправлена", "Мы свяжемся с вами в ближайшее время.");
+      form.reset();
+    });
+
+    const fillTemplates = {
+      support: "Нужен AI‑агент поддержки: ответы 24/7, снижение нагрузки на операторов, эскалация при сложных случаях. Каналы: сайт + Telegram. Источники: FAQ/Notion/Docs. Интеграции: Helpdesk/CRM (укажите какая).",
+      sales: "Нужен AI‑агент для продаж: квалификация лидов, ответы по продукту/тарифам, запись на созвон, сбор требований. Каналы: сайт + Telegram/WhatsApp. Интеграции: CRM + календарь.",
+      integrations: "Нужны интеграции: статусы заказов/оплат, создание тикетов, записи в CRM, вебхуки, выдача документов. Опишите системы (CRM/ERP/Helpdesk) и что агент должен делать.",
+      kb: "Нужна база знаний + поиск (RAG): ответы строго по документам, ссылки на источники, управление версиями и правами доступа. Источник: Notion/Confluence/Google Docs/сайт."
+    };
+    $$("[data-fill]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const key = btn.getAttribute("data-fill");
+        const cur = $("#topic").value.trim();
+        $("#topic").value = (cur ? (cur + "\n\n") : "") + fillTemplates[key];
+        $("#topic").focus();
+        toast.show("Добавлено", "Шаблон вставлен в описание задачи.");
+      });
+    });
+
+    // ---------- Problem panel ----------
+    const problemPanel = $("#problemPanel");
+    const problems = {
+      support: [
+        { t:"Автоответы 24/7", d:"Снимаем типовые вопросы, сокращаем очередь и время первого ответа." },
+        { t:"Эскалация на оператора", d:"AI собирает данные, формирует тикет и передает диалог человеку." },
+        { t:"Контроль качества", d:"Метрики, проверка ответов, улучшение на основе логов." },
+      ],
+      sales: [
+        { t:"Квалификация лидов", d:"Вопросы по BANT/ICP, скоринг и маршрутизация менеджерам." },
+        { t:"Ответы по продукту", d:"Тарифы, условия, сравнения — строго по вашим материалам." },
+        { t:"Запись на встречу", d:"Слоты, подтверждения, напоминания, интеграция с календарем." },
+      ],
+      ops: [
+        { t:"Статусы заказов", d:"Проверка статуса, адреса, сроков, уведомления клиенту." },
+        { t:"Возвраты/отмена", d:"Сбор данных, проверка условий, запуск процесса через API." },
+        { t:"Документы", d:"Счета/акты/инструкции — выдача и проверка доступов." },
+      ],
+      kb: [
+        { t:"RAG-поиск", d:"Поиск по базе знаний с цитированием источников и версиями." },
+        { t:"Политики ответа", d:"Ограничения, отказ по правилам, безопасные формулировки." },
+        { t:"Редактура БЗ", d:"Выявляем пробелы, предлагаем статьи и структуру." },
+      ]
+    };
+
+    $$("[data-problem]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const key = btn.getAttribute("data-problem");
+        const items = problems[key] || [];
+        problemPanel.innerHTML = items.map(x=>`
+          <div class="card p-4">
+            <div class="text-sm font-semibold">${x.t}</div>
+            <div class="fine mt-1">${x.d}</div>
+          </div>
+        `).join("");
+        problemPanel.classList.remove("hidden");
+        toast.show("Показано", "Ниже — типовая структура решения.");
+      });
+    });
+
+    // ---------- Chat examples modal ----------
+    const chats = [
+      {
+        title: "Пример #1 — Поддержка и диагностика",
+        subtitle: "Пользователь не может войти. Агент уточняет, предлагает шаги и при необходимости эскалирует.",
+        meta: "Сценарий: логин/доступ • эскалация • безопасность",
+        messages: [
+          ["user", "Не могу зайти в аккаунт, пишет «ошибка авторизации»"],
+          ["ai", "Понял. Уточню 2 вещи: вы входите по email или через Google/Apple? И ошибка появляется сразу или после ввода кода/пароля?"],
+          ["user", "По email, ошибка после ввода пароля."],
+          ["ai", "Спасибо. Давайте быстро проверим частые причины:\n1) Убедитесь, что раскладка/Cap Lock верные.\n2) Попробуйте сбросить пароль через «Забыли пароль?» — письмо может прийти в «Спам/Промо».\n3) Если используете VPN/прокси — отключите и повторите вход.\n\nЧтобы я помог точнее: вы видите конкретный текст ошибки (например, «неверный пароль» или «аккаунт заблокирован»)?"],
+          ["user", "Пишет «аккаунт заблокирован на 15 минут»."],
+          ["ai", "Похоже, было несколько неудачных попыток входа — система защиты временно блокирует доступ.\n\nЧто можно сделать:\n• Подождать 15 минут и войти снова.\n• После ожидания лучше сразу сбросить пароль (это снизит риск повторной блокировки).\n\nЕсли нужно — я могу оформить тикет в поддержку. Подтвердите, пожалуйста, email аккаунта (можно частично, например iv***@mail.com)."],
+          ["user", "iv***@mail.com"],
+          ["ai", "Отлично. Я создам тикет и отмечу срочность.\n\nТикет: #A-1841\nСтатус: «Ожидаем истечения блокировки + рекомендация сброса пароля»\n\nЕсли через 20 минут не получится войти — ответьте здесь «не помогло», и мы подключим оператора для ручной проверки (без передачи пароля)."]
+        ]
+      },
+      {
+        title: "Пример #2 — Продажи и квалификация",
+        subtitle: "Клиент спрашивает цену. Агент уточняет требования, предлагает пакет и фиксирует лид в CRM.",
+        meta: "Сценарий: квалификация • предложение • фиксация в CRM",
+        messages: [
+          ["user", "Нужен бот для отдела продаж, сколько стоит?"],
+          ["ai", "Сориентирую по бюджету. Подскажите:\n1) Где будет общаться бот (сайт/Telegram/WhatsApp)?\n2) Сколько менеджеров и какая CRM?\n3) Что бот должен делать: отвечать на вопросы, квалифицировать лидов, записывать на созвон?"],
+          ["user", "Сайт + Telegram, 6 менеджеров, amoCRM. Надо квалифицировать и записывать на встречу."],
+          ["ai", "Отлично — это типовой кейс.\n\nОбычно предлагаем пакет Growth: мультиканальность, квалификация, интеграция с amoCRM + календарь, логирование и улучшения.\nЧтобы оценить точнее, уточню:\n• Сколько лидов/диалогов в день примерно?\n• Есть ли база знаний (FAQ/презентации/скрипты) — где хранится?\n• Нужна ли передача диалога менеджеру прямо в Telegram/виджете?"],
+          ["user", "Диалогов 80–120/день, материалы в Notion, передача нужна."],
+          ["ai", "Понял. Тогда план работ обычно такой:\n1) Подключаем Notion как источник знаний (RAG) + правила тональности.\n2) Настраиваем квалификацию (вопросы, скоринг, запреты/отказы).\n3) Интеграция: amoCRM (создание лида/сделки, теги, источник), календарь (запись), нотификации менеджерам.\n4) Эскалация: передача диалога и карточки лида.\n\nХочу предложить 15‑минутный созвон, чтобы зафиксировать требования и дать КП. Как удобнее: сегодня или завтра?"],
+          ["user", "Завтра после 15:00."],
+          ["ai", "Отлично. Напишите, пожалуйста, ваш контакт (email или Telegram) и часовой пояс.\nПосле этого я предложу 2–3 слота и закреплю встречу.\n\nТакже могу сразу зафиксировать заявку: «Сайт+Telegram, amoCRM, 80–120 диалогов/день, Notion, квалификация + запись»."]
+        ]
+      },
+      {
+        title: "Пример #3 — Интеграции и операции",
+        subtitle: "Клиент спрашивает статус заказа. Агент верифицирует, проверяет статус и инициирует процесс.",
+        meta: "Сценарий: заказы • верификация • действия через API",
+        messages: [
+          ["user", "Где мой заказ? №18402"],
+          ["ai", "Проверю. Подтвердите, пожалуйста, email или последние 4 цифры телефона, чтобы я мог показать статус и адрес доставки."],
+          ["user", "Телефон **** 2719"],
+          ["ai", "Спасибо. Нашёл заказ №18402.\nСтатус: «Передан в доставку»\nТрек‑номер: RU123456789\nОжидаемая дата: 3–4 марта\n\nХотите, чтобы я отправил ссылку на отслеживание здесь и включил уведомления о смене статуса?"],
+          ["user", "Да, и адрес доставки поменять можно?"],
+          ["ai", "Могу проверить возможность. Обычно смена адреса возможна, если посылка ещё не «в пути» у курьера.\nСейчас статус «передан в доставку» — есть шанс изменить.\n\nУточните новый адрес (город, улица, дом, квартира) и контакт получателя. Я отправлю запрос в доставку и вернусь с подтверждением."],
+          ["user", "Москва, Примерная 10, кв 5. Получатель тот же."],
+          ["ai", "Принял. Создал запрос на изменение адреса:\nЗаявка: #D-9032\nСрок ответа службы доставки: до 2 часов.\n\nПока что вот ссылка на отслеживание: tracking.example.com/RU123456789\nЕсли изменение адреса не подтвердят — предложу альтернативу (переадресация/пункт выдачи)."]
+        ]
+      }
+    ];
+
+    const chatModal = $("#chatModal");
+    const modalTitle = $("#modalTitle");
+    const modalSubtitle = $("#modalSubtitle");
+    const modalMeta = $("#modalMeta");
+    const modalChatBody = $("#modalChatBody");
+
+    let currentChatText = "";
+
+    function openChat(idx){
+      const c = chats[idx];
+      if(!c) return;
+      modalTitle.textContent = c.title;
+      modalSubtitle.textContent = c.subtitle;
+      modalMeta.textContent = c.meta;
+
+      modalChatBody.innerHTML = c.messages.map(([role, text])=>{
+        const align = role === "user" ? "justify-end" : "justify-start";
+        const cls = role === "user" ? "bubble user" : "bubble ai";
+        const who = role === "user" ? "Клиент" : "AI‑агент";
+        return `
+          <div class="flex ${align}">
+            <div>
+              <div class="meta mb-1 ${role==="user" ? "text-right" : ""}">${who}</div>
+              <div class="${cls}">${escapeHtml(text)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      currentChatText = c.messages.map(([role, text])=> `${role==="user" ? "Клиент" : "AI"}: ${text}`).join("\n\n");
+
+      chatModal.classList.add("open");
+      chatModal.setAttribute("aria-hidden","false");
+    }
+
+    function escapeHtml(str){
+      return (str||"").replace(/[&<>"']/g, (m)=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    $$("[data-open-chat]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        openChat(parseInt(btn.getAttribute("data-open-chat"),10));
+      });
+    });
+
+    $("#copyChat").addEventListener("click", ()=>{
+      if(currentChatText) copyToClipboard(currentChatText);
+    });
+
+    // ---------- Demo chat (hero) ----------
+    const demoChat = $("#demoChat");
+    const demoInput = $("#demoInput");
+    const demoSend = $("#demoSend");
+
+    const demoSeed = [
+      ["ai", "Привет! Я AI‑агент поддержки. Могу подсказать по внедрению, тарифам и интеграциям.\nЧто хотите настроить?"]
+    ];
+
+    const demoRules = [
+      { match: /crm|амо|amocrm|битрикс|bitrix|hubspot|pipedrive|интеграц/i, reply:
+        "Да, подключаем CRM через API/вебхуки.\n\nЧтобы назвать точный план:\n1) Какая CRM (amoCRM/Bitrix24/HubSpot/другая)?\n2) Какие действия нужны (создать лид/сделку, обновлять статусы, писать примечания)?\n3) В каких каналах будет агент (сайт/Telegram и т.д.)?\n\nОбычно делаем так: агент квалифицирует → создаёт лид в CRM → передаёт оператора/менеджера с контекстом." },
+      { match: /цена|стоим|сколько|тариф/i, reply:
+        "По стоимости зависит от каналов и интеграций.\n\nОриентир:\n• Starter — для 1 канала и базовой интеграции.\n• Growth — мультиканальность + RAG + несколько интеграций.\n• Enterprise — безопасность, SLA, сложные процессы.\n\nХотите, я уточню 3 вопроса и предложу подходящий пакет?" },
+      { match: /telegram|тг|телеграм/i, reply:
+        "Да, Telegram — один из самых частых каналов.\n\nОбычно подключаем:\n• бота для входящих\n• передачу диалогов операторам\n• логирование и аналитику\n\nЕсли скажете, какие типы запросов у вас (поддержка/продажи/операции), я предложу структуру сценариев." },
+      { match: /rag|база знаний|notion|confluence|docs|faq/i, reply:
+        "Подключаем базу знаний через RAG: агент отвечает строго по документам и может прикладывать источники.\n\nВажные настройки:\n• структура и качество документов\n• политика: что можно/нельзя говорить\n• обновление базы (по расписанию или по событию)\n\nГде у вас хранится БЗ (Notion/Confluence/Docs/сайт)?" }
+    ];
+
+    function pushDemo(role, text){
+      const wrap = document.createElement("div");
+      wrap.className = "flex " + (role === "user" ? "justify-end" : "justify-start");
+      wrap.innerHTML = `<div class="bubble ${role==="user" ? "user" : "ai"}"></div>`;
+      wrap.querySelector(".bubble").textContent = text;
+      demoChat.appendChild(wrap);
+      demoChat.scrollTop = demoChat.scrollHeight;
+    }
+
+    function resetDemo(){
+      demoChat.innerHTML = "";
+      demoSeed.forEach(([r,t])=>pushDemo(r,t));
+    }
+
+    function demoReply(userText){
+      const t = (userText||"").trim();
+      if(!t) return;
+      const hit = demoRules.find(r => r.match.test(t));
+      if(hit) return hit.reply;
+      return "Понял. Чтобы предложить решение, уточню:\n1) Какая задача: поддержка, продажи или операции?\n2) Где будет агент (сайт/мессенджеры)?\n3) Какие интеграции нужны (CRM/заказы/платежи/Helpdesk)?\n\nМожете ответить кратко — я соберу требования.";
+    }
+
+    function sendDemo(){
+      const text = demoInput.value.trim();
+      if(!text) return;
+      pushDemo("user", text);
+      demoInput.value = "";
+      demoSend.disabled = true;
+      const reply = demoReply(text);
+
+      setTimeout(()=>{
+        pushDemo("ai", reply);
+        demoSend.disabled = false;
+        demoInput.focus();
+      }, 420);
+    }
+
+    demoSend.addEventListener("click", sendDemo);
+    demoInput.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){
+        e.preventDefault();
+        sendDemo();
+      }
+    });
+
+    $$("[data-suggest]").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        demoInput.value = b.getAttribute("data-suggest");
+        demoInput.focus();
+      });
+    });
+
+    $("#restartDemo").addEventListener("click", ()=>{
+      resetDemo();
+      toast.show("Демо", "Чат перезапущен.");
+    });
+
+    resetDemo();
+
+    // ---------- Shards background (canvas) ----------
+    const canvas = $("#shards");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    function resize(){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener("resize", resize, { passive: true });
+    resize();
+
+    const rnd = (a,b)=> a + Math.random()*(b-a);
+    const clamp = (v,a,b)=> Math.max(a, Math.min(b,v));
+
+    const shardCount = Math.round(clamp(window.innerWidth / 64, 14, 28));
+    const shards = Array.from({length: shardCount}).map(()=> {
+      const size = rnd(16, 54);
+      const points = Array.from({length: 3}).map((_,i)=> {
+        const ang = rnd(0, Math.PI*2);
+        const rad = size * rnd(.55, 1.0);
+        return { x: Math.cos(ang)*rad, y: Math.sin(ang)*rad };
+      });
+      return {
+        x: rnd(0, window.innerWidth),
+        y: rnd(0, window.innerHeight),
+        vx: rnd(-.10, .10),
+        vy: rnd(-.08, .08),
+        rot: rnd(0, Math.PI*2),
+        vr: rnd(-.003, .003),
+        wob: rnd(0, Math.PI*2),
+        wobSpd: rnd(.002, .006),
+        size,
+        points
+      };
+    });
+
+    function drawShard(s, time){
+      const wobble = Math.sin(time * s.wobSpd + s.wob) * 0.55;
+      const rot = s.rot + wobble * 0.25;
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(rot);
+
+      // gradient stroke
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, s.size*1.2);
+      g.addColorStop(0, "rgba(255,255,255,.28)");
+      g.addColorStop(.45, "rgba(255,255,255,.14)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+
+      ctx.beginPath();
+      ctx.moveTo(s.points[0].x, s.points[0].y);
+      ctx.lineTo(s.points[1].x, s.points[1].y);
+      ctx.lineTo(s.points[2].x, s.points[2].y);
+      ctx.closePath();
+
+      // fill
+      ctx.fillStyle = "rgba(255,255,255,.018)";
+      ctx.fill();
+
+      // edge glow
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // inner highlight
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    let last = performance.now();
+    function tick(now){
+      const dt = Math.min(32, now - last);
+      last = now;
+
+      ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+
+      // vignette-ish haze
+      const haze = ctx.createRadialGradient(window.innerWidth*0.5, window.innerHeight*0.35, 80, window.innerWidth*0.5, window.innerHeight*0.35, Math.max(window.innerWidth, window.innerHeight));
+      haze.addColorStop(0, "rgba(255,255,255,.03)");
+      haze.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(0,0,window.innerWidth, window.innerHeight);
+
+      const time = now;
+
+      for(const s of shards){
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.rot += s.vr * dt;
+
+        // gentle drift + bounce
+        if(s.x < -80) s.x = window.innerWidth + 80;
+        if(s.x > window.innerWidth + 80) s.x = -80;
+        if(s.y < -80) s.y = window.innerHeight + 80;
+        if(s.y > window.innerHeight + 80) s.y = -80;
+
+        drawShard(s, time);
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // ---------- Chat modal close on Escape ----------
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape") closeAllDrawers();
+    });
+
+    // ---------- Improve tap targets / prevent accidental overlay clicks ----------
+    $$("#drawer .panel, #chatModal .panel").forEach(p=>{
+      p.addEventListener("click", (e)=> e.stopPropagation());
+    });
+
+  </script>
+</body>
+</html>
